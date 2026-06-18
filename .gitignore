@@ -38,3 +38,5 @@ skills-lock.json
 AGENTS.md
 docs/
 .env
+*.log
+*.err
