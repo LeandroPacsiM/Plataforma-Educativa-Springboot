@@ -75,10 +75,6 @@ public class AuthRestController {
         }
 
         User user = userOpt.get();
-        if (!user.isEnabled()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse(401, "Unauthorized",
-                    "Cuenta deshabilitada. Contacta al administrador.", "/api/auth/login"));
-        }
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole().name());
         var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.isEnabled());
         return ResponseEntity.ok(new AuthResponse(token, jwtProperties.getExpiration(), userInfo));
@@ -104,10 +100,6 @@ public class AuthRestController {
             Optional<User> existingUser = userRepository.findByEmail(email);
             if (existingUser.isPresent()) {
                 user = existingUser.get();
-                if (!user.isEnabled()) {
-                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse(401, "Unauthorized",
-                            "Cuenta deshabilitada. Contacta al administrador.", "/api/auth/google"));
-                }
             } else {
                 User newUser = new User();
                 newUser.setEmail(email);

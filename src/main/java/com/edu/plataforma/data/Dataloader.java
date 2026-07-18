@@ -33,6 +33,19 @@ public class Dataloader implements CommandLineRunner {
         if (courseRepository.count() == 0) {
             loadCourseData();
         }
+
+        // Migration: ensure all existing users are enabled
+        List<User> allUsers = userRepository.findAll();
+        boolean needsUpdate = false;
+        for (User u : allUsers) {
+            if (!u.isEnabled()) {
+                u.setEnabled(true);
+                needsUpdate = true;
+            }
+        }
+        if (needsUpdate) {
+            userRepository.saveAll(allUsers);
+        }
     }
 
     private void loadUserData() {
@@ -41,18 +54,21 @@ public class Dataloader implements CommandLineRunner {
         admin.setPassword(passwordEncoder.encode("admin123"));
         admin.setName("Administrador");
         admin.setRole(Role.ADMIN);
+        admin.setEnabled(true);
 
         User student = new User();
         student.setEmail("user@emai.com");
         student.setPassword(passwordEncoder.encode("user123"));
         student.setName("user");
         student.setRole(Role.USER);
+        student.setEnabled(true);
 
         User teacher = new User();
         teacher.setEmail("teacher@plataforma.com");
         teacher.setPassword(passwordEncoder.encode("teacher123"));
         teacher.setName("Profesor Demo");
         teacher.setRole(Role.TEACHER);
+        teacher.setEnabled(true);
 
         userRepository.saveAll(Arrays.asList(admin, student, teacher));
         System.out.println("Usuarios cargados exitosamente.");

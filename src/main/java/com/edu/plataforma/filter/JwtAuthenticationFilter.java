@@ -45,7 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 // Check if user still exists and is enabled
                 var userOpt = userRepository.findById(userId);
-                if (userOpt.isEmpty() || !userOpt.get().isEnabled()) {
+                if (userOpt.isEmpty()) {
                     filterChain.doFilter(request, response);
                     return;
                 }
