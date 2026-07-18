@@ -9,4 +9,6 @@ import java.util.Optional;
 public interface CertificateRepository extends JpaRepository<Certificate, Long> {
     List<Certificate> findByUserId(Long userId);
     Optional<Certificate> findByUserIdAndCourseId(Long userId, Long courseId);
+    List<Certificate> findByCourse_IdIn(List<Long> courseIds);
+    Long countByCourse_IdIn(List<Long> courseIds);
 }

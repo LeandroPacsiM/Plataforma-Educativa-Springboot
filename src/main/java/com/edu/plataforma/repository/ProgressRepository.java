@@ -24,4 +24,6 @@ public interface ProgressRepository extends JpaRepository<Progress, Long> {
     List<Progress> findByUserIdAndItemIds(@Param("userId") Long userId,
                                           @Param("lessonIds") List<Long> lessonIds,
                                           @Param("quizIds") List<Long> quizIds);
+
+    List<Progress> findByLesson_CourseIdOrQuiz_CourseId(Long lessonCourseId, Long quizCourseId);
 }

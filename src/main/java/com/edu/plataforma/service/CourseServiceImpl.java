@@ -1,10 +1,15 @@
 package com.edu.plataforma.service;
 
+import com.edu.plataforma.dto.AuthorSummary;
 import com.edu.plataforma.dto.CourseRequest;
+import com.edu.plataforma.dto.CourseSummary;
 import com.edu.plataforma.model.*;
 import com.edu.plataforma.repository.CourseRepository;
 import com.edu.plataforma.repository.ProgressRepository;
 import com.edu.plataforma.util.SecurityUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.lang.Nullable;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +43,36 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<Course> findAll() {
         return courseRepository.findAll();
+    }
+
+    @Override
+    public Page<CourseSummary> findAll(Pageable pageable, @Nullable String search) {
+        Page<Course> coursePage;
+        if (search != null && !search.trim().isEmpty()) {
+            coursePage = courseRepository.findByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+                    search.trim(), search.trim(), pageable);
+        } else {
+            coursePage = courseRepository.findAll(pageable);
+        }
+        return coursePage.map(this::toSummary);
+    }
+
+    private CourseSummary toSummary(Course course) {
+        CourseSummary summary = new CourseSummary();
+        summary.setId(course.getId());
+        summary.setTitle(course.getTitle());
+        summary.setDescription(course.getDescription());
+        summary.setImageUrl(course.getImageUrl());
+        summary.setPrice(course.getPrice());
+        summary.setLessonCount(course.getLessons() != null ? course.getLessons().size() : 0);
+        summary.setQuizCount(course.getQuizzes() != null ? course.getQuizzes().size() : 0);
+        if (course.getAuthor() != null) {
+            AuthorSummary author = new AuthorSummary();
+            author.setId(course.getAuthor().getId());
+            author.setName(course.getAuthor().getName());
+            summary.setAuthor(author);
+        }
+        return summary;
     }
 
     @Override

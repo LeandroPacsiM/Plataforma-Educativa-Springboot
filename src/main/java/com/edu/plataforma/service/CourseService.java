@@ -1,9 +1,13 @@
 package com.edu.plataforma.service;
 
 import com.edu.plataforma.dto.CourseRequest;
+import com.edu.plataforma.dto.CourseSummary;
 import com.edu.plataforma.model.Course;
 import com.edu.plataforma.model.Lesson;
 import com.edu.plataforma.model.Quiz;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.lang.Nullable;
 import org.springframework.security.core.Authentication;
 
 import java.util.List;
@@ -16,6 +20,8 @@ import java.util.Optional;
 public interface CourseService {
 
     List<Course> findAll();
+
+    Page<CourseSummary> findAll(Pageable pageable, @Nullable String search);
 
     Optional<Course> findById(Long id);
 

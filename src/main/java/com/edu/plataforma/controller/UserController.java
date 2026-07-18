@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -86,5 +87,12 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         return userService.delete(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/enabled")
+    public ResponseEntity<User> toggleEnabled(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
+        User user = userService.setEnabled(id, body.getOrDefault("enabled", true));
+        return ResponseEntity.ok(user);
     }
 }

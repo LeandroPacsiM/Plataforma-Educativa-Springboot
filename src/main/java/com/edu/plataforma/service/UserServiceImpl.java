@@ -60,6 +60,7 @@ public class UserServiceImpl implements UserService {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
         user.setRole(request.getRole() != null ? request.getRole() : Role.USER);
+        user.setEnabled(request.getEnabled() != null ? request.getEnabled() : true);
         return userRepository.save(user);
     }
 
@@ -73,6 +74,7 @@ public class UserServiceImpl implements UserService {
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(Role.USER);
+        user.setEnabled(true);
         return userRepository.save(user);
     }
 
@@ -110,5 +112,13 @@ public class UserServiceImpl implements UserService {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public User setEnabled(Long id, boolean enabled) {
+        return userRepository.findById(id).map(user -> {
+            user.setEnabled(enabled);
+            return userRepository.save(user);
+        }).orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
     }
 }

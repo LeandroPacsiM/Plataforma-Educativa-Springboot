@@ -62,7 +62,7 @@ public class AuthRestController {
         user = userRepository.save(user);
 
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole().name());
-        var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole());
+        var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.isEnabled());
         return ResponseEntity.status(HttpStatus.CREATED).body(new AuthResponse(token, jwtProperties.getExpiration(), userInfo));
     }
 
@@ -75,8 +75,12 @@ public class AuthRestController {
         }
 
         User user = userOpt.get();
+        if (!user.isEnabled()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse(401, "Unauthorized",
+                    "Cuenta deshabilitada. Contacta al administrador.", "/api/auth/login"));
+        }
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole().name());
-        var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole());
+        var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.isEnabled());
         return ResponseEntity.ok(new AuthResponse(token, jwtProperties.getExpiration(), userInfo));
     }
 
@@ -96,17 +100,25 @@ public class AuthRestController {
             String email = idToken.getPayload().getEmail();
             String name = (String) idToken.getPayload().getOrDefault("name", email);
 
-            User user = userRepository.findByEmail(email).orElseGet(() -> {
+            User user;
+            Optional<User> existingUser = userRepository.findByEmail(email);
+            if (existingUser.isPresent()) {
+                user = existingUser.get();
+                if (!user.isEnabled()) {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse(401, "Unauthorized",
+                            "Cuenta deshabilitada. Contacta al administrador.", "/api/auth/google"));
+                }
+            } else {
                 User newUser = new User();
                 newUser.setEmail(email);
                 newUser.setName(name);
                 newUser.setPassword(passwordEncoder.encode("oauth2-" + email));
                 newUser.setRole(Role.USER);
-                return userRepository.save(newUser);
-            });
+                user = userRepository.save(newUser);
+            }
 
             String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole().name());
-            var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole());
+            var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.isEnabled());
             return ResponseEntity.ok(new AuthResponse(token, jwtProperties.getExpiration(), userInfo));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse(401, "Unauthorized",
@@ -126,7 +138,7 @@ public class AuthRestController {
                     "Usuario no encontrado", "/api/auth/me"));
         }
         var user = userOpt.get();
-        var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole());
+        var userInfo = new AuthResponse.UserInfo(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.isEnabled());
         return ResponseEntity.ok(userInfo);
     }
 }

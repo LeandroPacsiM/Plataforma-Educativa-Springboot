@@ -1,6 +1,7 @@
 package com.edu.plataforma.controller;
 
 import com.edu.plataforma.dto.CourseRequest;
+import com.edu.plataforma.dto.CourseSummary;
 import com.edu.plataforma.model.Course;
 import com.edu.plataforma.service.CourseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,16 +10,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -47,12 +53,19 @@ public class CourseControllerIT {
     }
 
     @Test
-    void getAllCourses_ShouldReturnList() throws Exception {
-        when(courseService.findAll()).thenReturn(Arrays.asList(course));
+    void getAllCourses_ShouldReturnPage() throws Exception {
+        Pageable pageable = PageRequest.of(0, 8);
+        CourseSummary summary = new CourseSummary();
+        summary.setId(1L);
+        summary.setTitle("Java Programming");
+        Page<CourseSummary> page = new PageImpl<>(List.of(summary), pageable, 1);
+
+        when(courseService.findAll(any(Pageable.class), isNull())).thenReturn(page);
 
         mockMvc.perform(get("/api/courses"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value("Java Programming"));
+                .andExpect(jsonPath("$.content[0].title").value("Java Programming"))
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test

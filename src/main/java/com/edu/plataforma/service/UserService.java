@@ -32,4 +32,6 @@ public interface UserService {
     boolean changePassword(Long id, String oldPassword, String newPassword);
 
     boolean delete(Long id);
+
+    User setEnabled(Long id, boolean enabled);
 }

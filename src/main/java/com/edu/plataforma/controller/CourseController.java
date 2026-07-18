@@ -1,11 +1,15 @@
 package com.edu.plataforma.controller;
 
 import com.edu.plataforma.dto.CourseRequest;
+import com.edu.plataforma.dto.CourseSummary;
 import com.edu.plataforma.model.Course;
 import com.edu.plataforma.model.Lesson;
 import com.edu.plataforma.model.Quiz;
 import com.edu.plataforma.service.CourseService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -24,8 +28,10 @@ public class CourseController {
     }
 
     @GetMapping
-    public List<Course> getAllCourses() {
-        return courseService.findAll();
+    public Page<CourseSummary> getAllCourses(
+            @PageableDefault(size = 8, sort = "id") Pageable pageable,
+            @RequestParam(required = false) String search) {
+        return courseService.findAll(pageable, search);
     }
 
     @GetMapping("/{id}")
